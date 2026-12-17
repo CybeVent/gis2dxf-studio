@@ -46,7 +46,7 @@ class _ConverterHomePageState extends State<ConverterHomePage> {
 
   String get _projectRoot {
     final exeDir = File(Platform.resolvedExecutable).parent.path;
-    if (File('$exeDir/backend_cli/engine.py').existsSync()) return exeDir;
+    if (File('$exeDir/gis2dxf-engine').existsSync() || File('$exeDir/gis2dxf-engine.exe').existsSync() || File('$exeDir/backend_cli/engine.py').existsSync()) return exeDir;
     return Directory.current.parent.path;
   }
   String get _frozenEngine {

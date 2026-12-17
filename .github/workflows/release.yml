@@ -36,7 +36,7 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux
-            asset_name: GIS2DXF-Studio-Linux-x64.tar.gz
+            asset_name: GIS2DXF-Studio-Linux-x64.AppImage
           - os: windows-latest
             platform: windows
             asset_name: GIS2DXF-Studio-Windows-x64.zip
@@ -54,7 +54,7 @@ jobs:
           channel: 'stable'
       - name: Install Linux Dependencies
         if: matrix.platform == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev librsvg2-bin
       - name: Freeze Python Backend with PyInstaller
         run: |
           pip install geopandas pyogrio ezdxf pyproj shapely pyinstaller
@@ -64,15 +64,31 @@ jobs:
         run: |
           flutter pub get
           flutter build ${{ matrix.platform }} --release
-
-      - name: Package Linux Release
+      - name: Package Linux AppImage
         if: matrix.platform == 'linux'
         run: |
-          mkdir -p release_pkg
-          cp -r frontend/build/linux/x64/release/bundle/* release_pkg/
-          mv release_pkg/frontend release_pkg/gis2dxf-studio
-          cp dist/gis2dxf-engine release_pkg/
-          tar -czvf GIS2DXF-Studio-Linux-x64.tar.gz -C release_pkg .
+          mkdir -p AppDir/usr/bin
+          cp -r frontend/build/linux/x64/release/bundle/* AppDir/usr/bin/
+          mv AppDir/usr/bin/frontend AppDir/usr/bin/gis2dxf-studio
+          cp dist/gis2dxf-engine AppDir/usr/bin/
+          rsvg-convert -w 256 -h 256 assets/logo.svg -o AppDir/gis2dxf-studio.png
+          cat << 'DESKTOP' > AppDir/gis2dxf-studio.desktop
+          [Desktop Entry]
+          Name=GIS2DXF Studio
+          Exec=gis2dxf-studio
+          Icon=gis2dxf-studio
+          Type=Application
+          Categories=Science;Geography;
+          DESKTOP
+          cat << 'APPRUN' > AppDir/AppRun
+          #!/bin/bash
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          exec "$HERE/usr/bin/gis2dxf-studio" "$@"
+          APPRUN
+          chmod +x AppDir/AppRun
+          curl -L -o appimagetool.AppImage "https://github.com"
+          chmod +x appimagetool.AppImage
+          ARCH=x86_64 ./appimagetool.AppImage --appimage-extract-and-run AppDir GIS2DXF-Studio-Linux-x64.AppImage
 
       - name: Package Windows Release
         if: matrix.platform == 'windows'
