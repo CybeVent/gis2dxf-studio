@@ -10,6 +10,7 @@ if PLUGIN_ROOT not in sys.path:
     sys.path.insert(0, PLUGIN_ROOT)
 
 from qgis.PyQt.QtCore import Qt
+CHECKED_STATE = Qt.CheckState.Checked if hasattr(Qt, 'CheckState') else CHECKED_STATE
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
     QAction, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox,
@@ -36,7 +37,7 @@ class Gis2DxfDialog(QDialog):
         ]
         for lyr in self.layers:
             item = QListWidgetItem(f"{lyr.name()} ({lyr.featureCount()} features)")
-            item.setCheckState(Qt.Checked)
+            item.setCheckState(CHECKED_STATE)
             self.layer_list.addItem(item)
         layout.addWidget(self.layer_list)
 
@@ -81,7 +82,7 @@ class Gis2DxfDialog(QDialog):
     def run_export(self):
         selected = [
             self.layers[i] for i in range(self.layer_list.count())
-            if self.layer_list.item(i).checkState() == Qt.Checked
+            if self.layer_list.item(i).checkState() == CHECKED_STATE
         ]
         if not selected:
             QMessageBox.warning(self, "No Layers", "Please check at least one vector layer.")
@@ -143,7 +144,7 @@ class Gis2DxfPlugin:
     def initGui(self):
         icon = QIcon(os.path.join(PLUGIN_ROOT, "icon.png"))
         self.action = QAction(icon, "GIS2DXF Studio", self.iface.mainWindow())
-        self.action.triggered.connect(lambda: Gis2DxfDialog(self.iface.mainWindow()).exec_())
+        self.action.triggered.connect(lambda: Gis2DxfDialog(self.iface.mainWindow()).exec())
         self.iface.addToolBarIcon(self.action)
         self.iface.addPluginToVectorMenu("&GIS2DXF Studio", self.action)
 
