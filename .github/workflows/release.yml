@@ -20,6 +20,7 @@ jobs:
         run: |
           pip install ezdxf
           SITE_PKGS=$(python -c "import site; print(site.getsitepackages()[0])")
+          cp LICENSE qgis_plugin/gis2dxf_studio/LICENSE
           mkdir -p qgis_plugin/gis2dxf_studio/vendor
           for pkg in ezdxf pyparsing typing_extensions fontTools; do
             cp -r "$SITE_PKGS/$pkg" qgis_plugin/gis2dxf_studio/vendor/ || true
