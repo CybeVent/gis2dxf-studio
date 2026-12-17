@@ -5,21 +5,34 @@
 <h1 align="center">GIS2DXF Studio</h1>
 
 <p align="center">
-  An open-source, cross-platform GIS-to-CAD conversion suite that batch-exports <strong>KMZ, KML, Shapefile, GeoPackage, and GeoJSON</strong> layers into cleanly projected <strong>AutoCAD R2010 DXF</strong> files.
+  An open-source, cross-platform GIS-to-CAD conversion suite and QGIS plugin that exports <strong>KMZ, KML, Shapefile, GeoPackage, and GeoJSON</strong> layers into cleanly projected <strong>AutoCAD R2010 DXF</strong> drawings.
 </p>
+
+---
+
+## Downloads (No Python or CAD License Required)
+
+Grab the latest standalone builds from the **[GitHub Releases](../../releases)** page:
+
+| Platform | Package | Notes |
+| :--- | :--- | :--- |
+| **Linux (x64)** | `GIS2DXF-Studio-Linux-x64.AppImage` | `chmod +x` and run on any distro |
+| **Windows (x64)** | `GIS2DXF-Studio-Windows-x64.zip` | Extract and run `GIS2DXF-Studio.exe` |
+| **macOS** | `GIS2DXF-Studio-macOS.dmg` | Drag **GIS2DXF Studio.app** to Applications |
+| **QGIS (3.22 – 4.x)** | `gis2dxf_qgis_plugin.zip` | Install via *Plugins → Install from ZIP* |
 
 ---
 
 ## Key Features
 
-- **Multi-Format & Batch Merging:** Select one or multiple `.kmz`, `.kml`, `.gpkg`, `.shp`, and `.geojson` files at once and merge them into a unified CAD drawing while keeping each source file or sublayer on its own color-coded CAD layer.
-- **2D Lightweight Polylines (`LWPOLYLINE`):** Exports line and polygon boundaries as clean 2D CAD polylines for effortless snapping, trimming, and offsetting.
-- **Smart Text Anchoring:**
-  - **Points:** Anchors text labels cleanly beside point features.
-  - **Lines:** Computes segment midpoints and aligns text rotation upright along the line direction.
-  - **Polygons:** Places middle-centered labels strictly inside polygon boundaries (`representative_point`).
-- **Automatic Metric UTM Reprojection:** Detects geographic coordinates (`EPSG:4326`) and locks batch exports onto a shared metric UTM zone (or a custom target EPSG code) so CAD measurements match real-world meters.
-- **Dual Frontends, Shared Core:** Includes both a **Flutter Desktop App** (Linux, Windows, macOS) and a **1-Click QGIS Plugin**, powered by the same zero-dependency Python DXF builder.
+- **Multi-Format Batch Merging:** Combine multiple `.kmz`, `.kml`, `.gpkg`, `.shp`, and `.geojson` files into one unified `.dxf` while keeping each file or sublayer on its own color-coded CAD layer.
+- **Clean 2D Lightweight Polylines (`LWPOLYLINE`):** Exports lines and polygons as flat 2D CAD polylines ready for snapping, trimming, and offsetting in AutoCAD, BricsCAD, LibreCAD, or QCAD.
+- **Smart CAD Text Anchoring:**
+  - **Points:** Places text labels cleanly beside point coordinates.
+  - **Lines:** Computes segment midpoints and rotates text upright along the line angle.
+  - **Polygons:** Anchors middle-centered labels strictly inside polygon boundaries (`representative_point`).
+- **Automatic Metric UTM Reprojection:** Detects geographic coordinates (`EPSG:4326`) and locks batch exports onto a shared metric UTM zone (or custom EPSG code) so CAD measurements match real-world meters.
+- **Dual Frontends, Shared Core:** Powered by a zero-dependency `ezdxf` core shared between the **Flutter Desktop App** and the **QGIS Plugin**.
 
 ---
 
@@ -29,53 +42,41 @@
 gis2dxf-studio/
 ├── core/                  # Pure Python + ezdxf CAD builder (shared by desktop & QGIS)
 │   └── dxf_builder.py
-├── backend_cli/           # GeoPandas / Pyogrio CLI engine with JSON progress streaming
+├── backend_cli/           # GeoPandas / Pyogrio engine with live JSON progress streaming
 │   └── engine.py
-├── frontend/              # Flutter Material 3 cross-platform desktop UI
-├── qgis_plugin/           # Native PyQGIS plugin wrapper
-└── assets/                # Vector and PNG application icons
+├── frontend/              # Flutter Material 3 desktop UI (Linux, Windows, macOS)
+├── qgis_plugin/           # Native PyQGIS plugin (QGIS 3 & QGIS 4 / PyQt6 compatible)
+├── assets/                # Vector SVG and PNG application icons
+└── .github/workflows/     # Automated cross-platform release builds
 ```
 
 ---
 
-## Quick Start (Desktop App)
+## Installing the QGIS Plugin
 
-### 1. Python Backend Setup
+1. Download `gis2dxf_qgis_plugin.zip` from **[Releases](../../releases)** (or install directly from the official QGIS Plugin Repository once approved).
+2. Open **QGIS** → **Plugins** → **Manage and Install Plugins** → **Install from ZIP**.
+3. Select `gis2dxf_qgis_plugin.zip` and click **Install Plugin**.
+4. Click the **GIS2DXF Studio** icon on your toolbar (or under *Vector → GIS2DXF Studio*) to export active vector layers directly to `.dxf`.
+
+---
+
+## Building from Source
+
 ```bash
+# 1. Set up Python environment
 python3 -m venv venv
 source venv/bin/activate
 python -m pip install geopandas pyogrio ezdxf pyproj shapely
-```
 
-### 2. Run or Build the Flutter Desktop UI
-```bash
+# 2. Run or build the Flutter desktop app
 cd frontend
 flutter pub get
-
-# Run in development mode
 flutter run -d linux
-
-# Or compile a standalone Linux release binary
-flutter build linux --release
 ```
-
----
-
-## QGIS Plugin Installation
-
-1. Package the plugin (bundling `ezdxf` into `vendor/`):
-   ```bash
-   SITE_PKGS=\$(find venv/lib -name "site-packages" | head -n 1)
-   for pkg in ezdxf pyparsing typing_extensions fontTools; do
-     cp -r "\(SITE_PKGS/\)pkg" qgis_plugin/gis2dxf_studio/vendor/ 2>/dev/null || true
-   done
-   cd qgis_plugin && zip -r ../gis2dxf_qgis_plugin.zip gis2dxf_studio -x "*__pycache__*" && cd ..
-   ```
-2. Open **QGIS** → **Plugins** → **Manage and Install Plugins** → **Install from ZIP**.
-3. Select `gis2dxf_qgis_plugin.zip` and click **Install Plugin**.
 
 ---
 
 ## License
 
-Open-source under the MIT License.
+Released under the [MIT License](LICENSE).
