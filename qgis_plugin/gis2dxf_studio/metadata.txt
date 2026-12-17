@@ -1,12 +1,17 @@
 [general]
 name=GIS2DXF Studio
 qgisMinimumVersion=3.22
+qgisMaximumVersion=4.99
 description=Export active QGIS vector layers to clean 2D CAD DXF files with anchored labels.
-version=1.0.0
-author=Horsepower
-email=dev@local.host
-about=Converts points, lines (as 2D LWPolylines), and polygons with centered/aligned text labels into R2010 DXF format.
+version=1.0.4
+author=CybeVent
+email=cybevent@users.noreply.github.com
+about=Converts points, lines (as 2D LWPolylines), and polygons with centered or line-aligned text labels into clean AutoCAD R2010 DXF files with automatic metric UTM reprojection.
 category=Vector
 icon=icon.png
+homepage=https://github.com/CybeVent/gis2dxf-studio
+tracker=https://github.com/CybeVent/gis2dxf-studio/issues
+repository=https://github.com/CybeVent/gis2dxf-studio
+tags=dxf,cad,autocad,export,kmz,gpkg,shp,polyline,engineering
 experimental=False
 deprecated=False
