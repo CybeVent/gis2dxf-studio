@@ -49,14 +49,22 @@ class _ConverterHomePageState extends State<ConverterHomePage> {
     if (File('$exeDir/backend_cli/engine.py').existsSync()) return exeDir;
     return Directory.current.parent.path;
   }
+  String get _frozenEngine {
+    final exeName = Platform.isWindows ? 'gis2dxf-engine.exe' : 'gis2dxf-engine';
+    return '$_projectRoot/$exeName';
+  }
   String get _pythonExe {
+    if (File(_frozenEngine).existsSync()) return _frozenEngine;
     final linux = '$_projectRoot/venv/bin/python';
     final win = '$_projectRoot\\venv\\Scripts\\python.exe';
     if (File(linux).existsSync()) return linux;
     if (File(win).existsSync()) return win;
     return Platform.isWindows ? 'python' : 'python3';
   }
-  String get _engineScript => '$_projectRoot/backend_cli/engine.py';
+  List<String> _buildArgs(List<String> subArgs) {
+    if (File(_frozenEngine).existsSync()) return subArgs;
+    return ['$_projectRoot/backend_cli/engine.py', ...subArgs];
+  }
   String get _logFilePath => '$_projectRoot/logs/gis2dxf_studio.log';
 
   void _killActiveProcess() {
@@ -124,7 +132,7 @@ class _ConverterHomePageState extends State<ConverterHomePage> {
 
   Future<void> _inspectFiles() async {
     try {
-      final proc = await Process.start(_pythonExe, [_engineScript, 'inspect', '--input', ..._selectedFiles]);
+      final proc = await Process.start(_pythonExe, _buildArgs(['inspect', '--input', ..._selectedFiles]));
       _activeProcess = proc;
       final outStr = await proc.stdout.transform(utf8.decoder).join();
       final errStr = await proc.stderr.transform(utf8.decoder).join();
@@ -175,8 +183,8 @@ class _ConverterHomePageState extends State<ConverterHomePage> {
     if (outUri == null) return;
     final outPath = outUri.toFilePath();
     final finalOut = outPath.toLowerCase().endsWith('.dxf') ? outPath : '$outPath.dxf';
-    final args = <String>[
-      _engineScript, 'export', '--stream', '--input', ..._selectedFiles, '--output', finalOut,
+    final args = _buildArgs([
+      'export', '--stream', '--input', ..._selectedFiles, '--output', finalOut,
       '--text-height', _textHeightCtrl.text.trim().isEmpty ? '2.0' : _textHeightCtrl.text.trim(),
     ];
     if (_selectedLabelField != null && _selectedLabelField!.isNotEmpty) args.addAll(['--label-field', _selectedLabelField!]);
