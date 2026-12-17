@@ -66,7 +66,7 @@ flutter build linux --release
 1. Package the plugin (bundling `ezdxf` into `vendor/`):
    ```bash
    SITE_PKGS=\$(find venv/lib -name "site-packages" | head -n 1)
-   for pkg in ezdxf pyparsing typing_extensions fonttools; do
+   for pkg in ezdxf pyparsing typing_extensions fontTools; do
      cp -r "\(SITE_PKGS/\)pkg" qgis_plugin/gis2dxf_studio/vendor/ 2>/dev/null || true
    done
    cd qgis_plugin && zip -r ../gis2dxf_qgis_plugin.zip gis2dxf_studio -x "*__pycache__*" && cd ..
