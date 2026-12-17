@@ -186,7 +186,7 @@ class _ConverterHomePageState extends State<ConverterHomePage> {
     final args = _buildArgs([
       'export', '--stream', '--input', ..._selectedFiles, '--output', finalOut,
       '--text-height', _textHeightCtrl.text.trim().isEmpty ? '2.0' : _textHeightCtrl.text.trim(),
-    ];
+    ]);
     if (_selectedLabelField != null && _selectedLabelField!.isNotEmpty) args.addAll(['--label-field', _selectedLabelField!]);
     if (_selectedLayerField != null && _selectedLayerField!.isNotEmpty) args.addAll(['--layer-field', _selectedLayerField!]);
     if (_epsgCtrl.text.trim().isNotEmpty) args.addAll(['--epsg', _epsgCtrl.text.trim()]);
