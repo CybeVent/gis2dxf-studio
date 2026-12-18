@@ -117,16 +117,16 @@ class Gis2DxfDialog(QDialog):
                 lbl_val = feat[label_field] if label_field else None
                 flat_type = QgsWkbTypes.flatType(geom.wkbType())
 
-                if flat_type in (QgsWkbTypes.Point, QgsWkbTypes.MultiPoint):
-                    pts = [geom.asPoint()] if flat_type == QgsWkbTypes.Point else geom.asMultiPoint()
+                if flat_type in (QgsWkbTypes.Type.Point, QgsWkbTypes.Type.MultiPoint):
+                    pts = [geom.asPoint()] if flat_type == QgsWkbTypes.Type.Point else geom.asMultiPoint()
                     for p in pts:
                         features_out.append({"geom_type": "Point", "coords": [(p.x(), p.y())], "cad_layer": cad_lyr, "label": lbl_val})
-                elif flat_type in (QgsWkbTypes.LineString, QgsWkbTypes.MultiLineString):
-                    lines = [geom.asPolyline()] if flat_type == QgsWkbTypes.LineString else geom.asMultiPolyline()
+                elif flat_type in (QgsWkbTypes.Type.LineString, QgsWkbTypes.Type.MultiLineString):
+                    lines = [geom.asPolyline()] if flat_type == QgsWkbTypes.Type.LineString else geom.asMultiPolyline()
                     for line in lines:
                         features_out.append({"geom_type": "LineString", "coords": [(p.x(), p.y()) for p in line], "cad_layer": cad_lyr, "label": lbl_val})
-                elif flat_type in (QgsWkbTypes.Polygon, QgsWkbTypes.MultiPolygon):
-                    polys = [geom.asPolygon()] if flat_type == QgsWkbTypes.Polygon else geom.asMultiPolygon()
+                elif flat_type in (QgsWkbTypes.Type.Polygon, QgsWkbTypes.Type.MultiPolygon):
+                    polys = [geom.asPolygon()] if flat_type == QgsWkbTypes.Type.Polygon else geom.asMultiPolygon()
                     for poly in polys:
                         if poly:
                             pt_in = geom.pointOnSurface().asPoint()
